@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS Lab 3SI — Révision Interactive JavaScript</title>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --navy-dark: #091a2b;
+      --navy-light: #1a3f63;
+      --teal: #00a896;
+      --teal-light: #e0f7f4;
+      --teal-dark: #008274;
+      --white: #ffffff;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --yellow: #f5b700;
+      --yellow-light: #fff8db;
+      --coral: #ff6b6b;
+      --coral-light: #ffecec;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px rgba(15, 41, 66, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.25s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Topbar */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: var(--white);
+      padding: 1rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 16px rgba(9, 26, 43, 0.2);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--yellow);
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 10px rgba(245, 183, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      display: block;
+    }
+
+    .topbar-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .stat-pill.xp {
+      background: rgba(245, 183, 0, 0.2);
+      border-color: rgba(245, 183, 0, 0.45);
+      color: #ffe27a;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 76px;
+      z-index: 40;
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      gap: 0.35rem;
+      padding: 0.5rem 1rem;
+      scrollbar-width: none;
+    }
+
+    .nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all var(--transition);
+    }
+
+    .nav-btn:hover {
+      background: var(--bg);
+      color: var(--navy);
+    }
+
+    .nav-btn.active {
+      background: var(--teal);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(0, 168, 150, 0.28);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      flex: 1;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Section Header */
+    .section-header {
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.55rem;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Cards & Grid */
+    .grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy) 0%, #15436b 60%, var(--teal-dark) 100%);
+      color: var(--white);
+      border: none;
+      padding: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-card h2 {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-card p {
+      color: #e2e8f0;
+      max-width: 620px;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(0, 168, 150, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-dark);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-light);
+    }
+
+    .btn-yellow {
+      background: var(--yellow);
+      color: var(--navy);
+    }
+
+    .btn-yellow:hover {
+      background: #e0a700;
+    }
+
+    .btn-coral {
+      background: var(--coral);
+      color: var(--white);
+    }
+
+    .btn-coral:hover {
+      background: #eb5757;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--border);
+      color: var(--navy);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      width: 100%;
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin: 0.6rem 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--yellow));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* Badges & Tags */
+    .tag {
+      display: inline-block;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-teal { background: var(--teal-light); color: var(--teal-dark); }
+    .tag-yellow { background: var(--yellow-light); color: #9a7000; }
+    .tag-coral { background: var(--coral-light); color: #c53030; }
+    .tag-navy { background: #e6eef7; color: var(--navy); }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.15rem;
+      margin: 1rem 0;
+      border-left: 5px solid;
+      font-size: 0.93rem;
+    }
+
+    .callout-remember {
+      background: var(--yellow-light);
+      border-color: var(--yellow);
+      color: #5c4300;
+    }
+
+    .callout-error {
+      background: var(--coral-light);
+      border-color: var(--coral);
+      color: #7f1d1d;
+    }
+
+    .callout-tip {
+      background: var(--teal-light);
+      border-color: var(--teal);
+      color: #064e46;
+    }
+
+    /* Code Block */
+    pre {
+      background: var(--navy-dark);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 0.75rem 0;
+      border: 1px solid #1e3a5f;
+    }
+
+    code.inline {
+      background: #e2e8f0;
+      color: var(--navy);
+      padding: 0.12rem 0.38rem;
+      border-radius: 6px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.88em;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--navy);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Flashcards 3D */
+    .flashcard-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .flashcard-stage {
+      perspective: 1200px;
+      max-width: 620px;
+      margin: 0 auto 1.25rem;
+    }
+
+    .flashcard {
+      width: 100%;
+      min-height: 270px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      cursor: pointer;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--border);
+    }
+
+    .flashcard-front {
+      background: var(--white);
+      color: var(--navy);
+    }
+
+    .flashcard-back {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: var(--white);
+      transform: rotateY(180deg);
+      border-color: var(--teal);
+    }
+
+    .flashcard-face h3 {
+      font-size: 1.25rem;
+      margin: 0.75rem 0;
+    }
+
+    .flashcard-hint {
+      position: absolute;
+      bottom: 1rem;
+      font-size: 0.8rem;
+      opacity: 0.7;
+    }
+
+    .flashcard-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    /* Quiz & Exercise Styles */
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      margin: 0.45rem 0;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--white);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: var(--teal-light);
+    }
+
+    .option-btn.correct {
+      border-color: var(--teal);
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--coral);
+      background: var(--coral-light);
+      color: #991b1b;
+    }
+
+    .feedback-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: #d1fae5;
+      border: 1px solid var(--teal);
+      color: #065f46;
+    }
+
+    .feedback-box.ko {
+      background: var(--coral-light);
+      border: 1px solid var(--coral);
+      color: #991b1b;
+    }
+
+    .input-inline {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.95rem;
+      padding: 0.45rem 0.7rem;
+      border: 2px solid var(--navy-light);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--navy);
+      min-width: 140px;
+      max-width: 100%;
+    }
+
+    .input-inline:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0, 168, 150, 0.2);
+    }
+
+    .match-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      background: #f8fafc;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.6rem;
+      border: 1px solid var(--border);
+    }
+
+    /* Gamification Badges */
+    .badge-card {
+      text-align: center;
+      padding: 1.25rem 1rem;
+      border-radius: var(--radius);
+      border: 2px dashed var(--border);
+      background: #f8fafc;
+      opacity: 0.6;
+      transition: all 0.3s ease;
+    }
+
+    .badge-card.unlocked {
+      opacity: 1;
+      border-style: solid;
+      border-color: var(--yellow);
+      background: var(--white);
+      box-shadow: 0 8px 20px rgba(245, 183, 0, 0.15);
+    }
+
+    .badge-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 0.85rem 1.2rem;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      border-left: 5px solid var(--yellow);
+      z-index: 100;
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      max-width: 320px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--navy-dark);
+      color: #94a3b8;
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.85rem;
+      margin-top: auto;
+    }
+
+    @media (max-width: 640px) {
+      .nav-bar { top: 0; position: static; }
+      .topbar { position: static; }
+      .hero-card { padding: 1.35rem; }
+      .hero-card h2 { font-size: 1.4rem; }
+      .flashcard { min-height: 290px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('dashboard')">
+        <div class="brand-icon">JS</div>
+        <div>
+          <h1>JS Lab 3SI — Révision Interactive</h1>
+          <span>STI • 3ème année Sciences de l’informatique (Tunisie)</span>
+        </div>
+      </div>
+      <div class="topbar-stats">
+        <div class="stat-pill" id="topLevel">🎯 Débutant</div>
+        <div class="stat-pill xp" id="topXP">⭐ 0 XP</div>
+        <button class="btn btn-coral btn-sm" onclick="resetAllProgress()" title="Effacer toute la progression">
+          🔄 Recommencer
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav-bar" aria-label="Navigation principale">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="dashboard">🏠 Tableau de bord</button>
+      <button class="nav-btn" data-tab="cours">📘 Résumés de cours</button>
+      <button class="nav-btn" data-tab="flashcards">🗂️ Cartes Flash</button>
+      <button class="nav-btn" data-tab="quiz">🧪 Quiz &amp; Exercices</button>
+      <button class="nav-btn" data-tab="gamification">🏆 Défis &amp; Badges</button>
+      <button class="nav-btn" data-tab="entrainement">🎯 Mode entraînement</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- 1. TABLEAU DE BORD -->
+    <section id="dashboard" class="section active">
+      <div class="card hero-card">
+        <div>
+          <span class="tag tag-yellow" style="margin-bottom:0.75rem;">Leçon : Entrées, sorties et affectation</span>
+          <h2>Transforme ta révision JavaScript en aventure !</h2>
+          <p>
+            Maîtrise l'intégration d'un script (<code class="inline" style="background:rgba(255,255,255,0.2);color:#fff;">&lt;script&gt;</code> interne et externe),
+            les entrées (<code class="inline" style="background:rgba(255,255,255,0.2);color:#fff;">prompt()</code>),
+            les sorties (<code class="inline" style="background:rgba(255,255,255,0.2);color:#fff;">alert()</code>, <code class="inline" style="background:rgba(255,255,255,0.2);color:#fff;">innerHTML</code>)
+            et l'affectation (<code class="inline" style="background:rgba(255,255,255,0.2);color:#fff;">=</code>).
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+            <button class="btn btn-yellow" onclick="switchTab('cours')">📘 Lire les résumés</button>
+            <button class="btn btn-primary" onclick="switchTab('entrainement')">🎯 Lancer l'entraînement</button>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.12);padding:1.25rem;border-radius:16px;min-width:230px;text-align:center;">
+          <div style="font-size:0.85rem;color:#cbd5e1;">Progression globale</div>
+          <div id="dashPercent" style="font-size:2.2rem;font-weight:900;color:#ffe27a;">0%</div>
+          <div class="progress-wrap" style="background:rgba(255,255,255,0.2);">
+            <div id="dashProgressBar" class="progress-bar"></div>
+          </div>
+          <div id="dashLevelText" style="font-size:0.85rem;margin-top:0.35rem;">Niveau : Débutant</div>
+        </div>
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom:1.5rem;">
+        <div class="card">
+          <div style="font-size:1.5rem;">⭐</div>
+          <div style="color:var(--muted);font-size:0.85rem;">Score global</div>
+          <div id="statXP" style="font-size:1.6rem;font-weight:800;color:var(--navy);">0 XP</div>
+        </div>
+        <div class="card">
+          <div style="font-size:1.5rem;">🗂️</div>
+          <div style="color:var(--muted);font-size:0.85rem;">Cartes maîtrisées</div>
+          <div id="statCards" style="font-size:1.6rem;font-weight:800;color:var(--teal);">0 / 12</div>
+        </div>
+        <div class="card">
+          <div style="font-size:1.5rem;">✅</div>
+          <div style="color:var(--muted);font-size:0.85rem;">Questions réussies</div>
+          <div id="statCorrect" style="font-size:1.6rem;font-weight:800;color:var(--navy);">0</div>
+        </div>
+        <div class="card">
+          <div style="font-size:1.5rem;">🏅</div>
+          <div style="color:var(--muted);font-size:0.85rem;">Badges débloqués</div>
+          <div id="statBadges" style="font-size:1.6rem;font-weight:800;color:var(--coral);">0 / 6</div>
+        </div>
+      </div>
+
+      <h3 style="color:var(--navy);margin-bottom:0.9rem;">Accès rapide aux espaces de révision</h3>
+      <div class="grid grid-3">
+        <div class="card" style="cursor:pointer;" onclick="switchTab('cours')">
+          <span class="tag tag-navy">Cours</span>
+          <h4 style="margin:0.6rem 0 0.35rem;color:var(--navy);">📘 Résumés de cours</h4>
+          <p style="font-size:0.88rem;color:var(--muted);">Rôle de JS, intégration interne/externe, syntaxes, exemples et erreurs fréquentes.</p>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="switchTab('flashcards')">
+          <span class="tag tag-teal">Mémoire</span>
+          <h4 style="margin:0.6rem 0 0.35rem;color:var(--navy);">🗂️ Cartes Flash</h4>
+          <p style="font-size:0.88rem;color:var(--muted);">12 cartes recto-verso à retourner pour mémoriser chaque notion clé.</p>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="switchTab('quiz')">
+          <span class="tag tag-coral">Pratique</span>
+          <h4 style="margin:0.6rem 0 0.35rem;color:var(--navy);">🧪 Quiz &amp; Exercices</h4>
+          <p style="font-size:0.88rem;color:var(--muted);">QCM, textes à trous, code à compléter et association instruction/rôle.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. RÉSUMÉS DE COURS -->
+    <section id="cours" class="section">
+      <div class="section-header">
+        <div>
+          <h2>📘 Résumés de cours</h2>
+          <p>L'essentiel de la leçon : Introduction à JavaScript, intégration et actions élémentaires.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="markCourseRead()">✅ Marquer comme lu (+20 XP)</button>
+      </div>
+
+      <!-- Partie 1 -->
+      <div class="card" style="margin-bottom:1.25rem;">
+        <span class="tag tag-navy">Partie 1</span>
+        <h3 style="margin:0.5rem 0;color:var(--navy);">1. Qu'est-ce que JavaScript et quel est son rôle ?</h3>
+        <p>
+          <strong>JavaScript (JS)</strong> est un langage de programmation <strong>côté client</strong>, interprété directement par le navigateur web (Chrome, Firefox, Edge…).
+          Il rend les pages web <strong>interactives et dynamiques</strong> (accueil personnalisé, validation de formulaires, calculs, mise à jour d'un texte).
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Langage</th>
+                <th>Rôle principal</th>
+                <th>Analogie (Maison)</th>
+                <th>Extension</th>
+                <th>Exemple</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>HTML5</strong></td>
+                <td>Structurer le contenu</td>
+                <td>Les murs, portes et toit</td>
+                <td><code class="inline">.html</code></td>
+                <td><code class="inline">&lt;p id="msg"&gt;Bonjour&lt;/p&gt;</code></td>
+              </tr>
+              <tr>
+                <td><strong>CSS3</strong></td>
+                <td>Mettre en forme</td>
+                <td>La peinture et décoration</td>
+                <td><code class="inline">.css</code></td>
+                <td><code class="inline">p { color: navy; }</code></td>
+              </tr>
+              <tr>
+                <td><strong>JavaScript</strong></td>
+                <td>Interactivité et dynamisme</td>
+                <td>L'électricité et automatismes</td>
+                <td><code class="inline">.js</code></td>
+                <td><code class="inline">alert("Bienvenue !");</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Partie 2 -->
+      <div class="card" style="margin-bottom:1.25rem;">
+        <span class="tag tag-teal">Partie 2</span>
+        <h3 style="margin:0.5rem 0;color:var(--navy);">2. Intégration de JavaScript dans une page web</h3>
+        <div class="grid grid-2">
+          <div>
+            <h4 style="color:var(--navy);">A. Script interne</h4>
+            <p style="font-size:0.9rem;color:var(--muted);">Le code JS est écrit directement dans le fichier HTML, entre <code class="inline">&lt;script&gt;</code> et <code class="inline">&lt;/script&gt;</code>, généralement juste avant <code class="inline">&lt;/body&gt;</code>.</p>
+<pre>&lt;script&gt;
+  alert("Bienvenue dans la page web !");
+&lt;/script&gt;</pre>
+          </div>
+          <div>
+            <h4 style="color:var(--navy);">B. Script externe (recommandé)</h4>
+            <p style="font-size:0.9rem;color:var(--muted);">Le code JS est placé dans un fichier <code class="inline">.js</code> séparé (ex. <code class="inline">script.js</code>) et relié via l'attribut <code class="inline">src</code>.</p>
+<pre>&lt;!-- Dans index.html --&gt;
+&lt;script src="script.js"&gt;&lt;/script&gt;</pre>
+          </div>
+        </div>
+        <div class="callout callout-error">
+          <strong>⚠️ Erreur fréquente :</strong> Ne jamais écrire de code JavaScript à l'intérieur d'une balise <code class="inline">&lt;script src="script.js"&gt;&lt;/script&gt;</code>. Lorsqu'on utilise <code class="inline">src</code>, la balise doit rester vide !
+        </div>
+      </div>
+
+      <!-- Partie 3 -->
+      <div class="card" style="margin-bottom:1.25rem;">
+        <span class="tag tag-yellow">Partie 3</span>
+        <h3 style="margin:0.5rem 0;color:var(--navy);">3. Les actions élémentaires en JavaScript</h3>
+
+        <div class="grid grid-2">
+          <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;">
+            <h4 style="color:var(--teal-dark);">📥 Entrée : prompt()</h4>
+            <p style="font-size:0.88rem;">Ouvre une boîte de saisie. La valeur récupérée est <strong>toujours une chaîne de caractères</strong>.</p>
+<pre>var prenom = prompt("Votre prénom :");
+// Pour un nombre :
+var p = Number(prompt("Prix (DT) :"));</pre>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;">
+            <h4 style="color:var(--coral);">📤 Sortie : alert()</h4>
+            <p style="font-size:0.88rem;">Affiche un message dans une boîte de dialogue modale avec un bouton « OK ».</p>
+<pre>alert("Bonjour " + prenom + " !");
+alert(variable);</pre>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;">
+            <h4 style="color:var(--navy);">🖥️ Sortie dans la page : innerHTML</h4>
+            <p style="font-size:0.88rem;">Modifie le contenu HTML d'une balise ciblée par son <code class="inline">id</code> exact.</p>
+<pre>document.getElementById("message").innerHTML =
+  "Bienvenue " + prenom + " !";</pre>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;">
+            <h4 style="color:#9a7000;">🔁 Affectation : =</h4>
+            <p style="font-size:0.88rem;">Stocke ou remplace la valeur d'une variable (à gauche reçoit la valeur à droite).</p>
+<pre>var a = 10;
+var b = 5;
+var somme = a + b; // 15
+a = 20;            // écrase 10</pre>
+          </div>
+        </div>
+
+        <div class="callout callout-remember">
+          <strong>📌 À retenir :</strong>
+          L'identifiant dans <code class="inline">document.getElementById("id")</code> est <strong>sensible à la casse</strong> (majuscules/minuscules).
+          De plus, <code class="inline">=</code> signifie <strong>affectation</strong> (« reçoit la valeur ») et non comparaison (<code class="inline">==</code> ou <code class="inline">===</code>).
+        </div>
+
+        <div class="callout callout-tip">
+          <strong>💡 Synthèse rapide :</strong>
+          <code class="inline">prompt()</code> = Entrée clavier |
+          <code class="inline">alert()</code> = Sortie boîte de dialogue |
+          <code class="inline">innerHTML</code> = Sortie dans la page |
+          <code class="inline">=</code> = Affectation.
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CARTES FLASH -->
+    <section id="flashcards" class="section">
+      <div class="section-header">
+        <div>
+          <h2>🗂️ Cartes Flash (Flashcards)</h2>
+          <p>Clique sur une carte pour la retourner. Classe chaque notion selon ta maîtrise.</p>
+        </div>
+        <div id="fcCounter" class="tag tag-navy" style="font-size:0.9rem;padding:0.45rem 0.9rem;">Carte 1 / 12</div>
+      </div>
+
+      <div class="flashcard-filters">
+        <button class="btn btn-sm btn-navy" data-fc-filter="all">Toutes (12)</button>
+        <button class="btn btn-sm btn-outline" data-fc-filter="Rôle JS">Rôle de JS</button>
+        <button class="btn btn-sm btn-outline" data-fc-filter="Intégration">Intégration</button>
+        <button class="btn btn-sm btn-outline" data-fc-filter="Entrées/Sorties">Entrées / Sorties</button>
+        <button class="btn btn-sm btn-outline" data-fc-filter="Affectation">Affectation</button>
+      </div>
+
+      <div class="flashcard-stage">
+        <div class="flashcard" id="flashcardEl" onclick="flipCard()">
+          <div class="flashcard-face flashcard-front">
+            <span class="tag tag-teal" id="fcCategory">Notion</span>
+            <h3 id="fcQuestion">Question...</h3>
+            <div class="flashcard-hint">👆 Clique pour voir la réponse</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <span class="tag tag-yellow">Réponse</span>
+            <h3 id="fcAnswer">Réponse...</h3>
+            <p id="fcExtra" style="font-size:0.88rem;color:#cbd5e1;margin-top:0.5rem;"></p>
+            <div class="flashcard-hint">👆 Clique pour revenir à la question</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard-controls">
+        <button class="btn btn-outline" onclick="prevCard()">⬅️ Précédente</button>
+        <button class="btn btn-coral" onclick="markCard('review')">🔁 À revoir</button>
+        <button class="btn btn-primary" onclick="markCard('known')">✅ Je connais (+5 XP)</button>
+        <button class="btn btn-outline" onclick="nextCard()">Suivante ➡️</button>
+      </div>
+
+      <div class="card" style="margin-top:1.5rem;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+          <strong>Progression des cartes</strong>
+          <span id="fcSummaryText" style="color:var(--muted);font-size:0.9rem;">0 connues • 0 à revoir</span>
+        </div>
+        <div class="progress-wrap">
+          <div id="fcProgressBar" class="progress-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. QUIZ & EXERCICES -->
+    <section id="quiz" class="section">
+      <div class="section-header">
+        <div>
+          <h2>🧪 Quiz et exercices</h2>
+          <p>Teste tes connaissances avec des activités progressives et correction immédiate.</p>
+        </div>
+      </div>
+
+      <!-- Sous-navigation des exercices -->
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.25rem;">
+        <button class="btn btn-sm btn-primary" id="subQcmBtn" onclick="showQuizPane('qcm')">1. QCM Interactif</button>
+        <button class="btn btn-sm btn-outline" id="subFillBtn" onclick="showQuizPane('fill')">2. Textes à trous</button>
+        <button class="btn btn-sm btn-outline" id="subCodeBtn" onclick="showQuizPane('code')">3. Code à compléter</button>
+        <button class="btn btn-sm btn-outline" id="subMatchBtn" onclick="showQuizPane('match')">4. Association</button>
+      </div>
+
+      <!-- Pane 1: QCM -->
+      <div id="pane-qcm" class="quiz-pane">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+            <span id="qcmLevel" class="tag tag-teal">Facile</span>
+            <span id="qcmIndex" style="font-size:0.88rem;color:var(--muted);">Question 1 / 6</span>
+          </div>
+          <h3 id="qcmQuestion" style="color:var(--navy);margin-bottom:1rem;">Chargement...</h3>
+          <div id="qcmOptions"></div>
+          <div id="qcmFeedback" class="feedback-box"></div>
+          <div style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <button class="btn btn-navy" id="qcmNextBtn" onclick="nextQcm()" style="display:none;">Question suivante ➡️</button>
+            <button class="btn btn-outline btn-sm" onclick="resetQcm()">🔄 Recommencer le QCM</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane 2: Textes à trous -->
+      <div id="pane-fill" class="quiz-pane" style="display:none;">
+        <div class="card">
+          <span class="tag tag-yellow" style="margin-bottom:0.5rem;">Niveau : Intermédiaire</span>
+          <h3 style="color:var(--navy);margin-bottom:0.75rem;">Complète les phrases avec le mot exact</h3>
+
+          <div style="margin-bottom:1rem;">
+            <p>1. Pour relier un fichier <code class="inline">script.js</code> externe dans HTML, on utilise l'attribut
+              <input class="input-inline" id="fill1" placeholder="ex: href ?" /> de la balise <code class="inline">&lt;script&gt;</code>.
+            </p>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <p>2. La fonction <input class="input-inline" id="fill2" placeholder="ex: alert()" /> permet de saisir une donnée au clavier dans une boîte de dialogue.</p>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <p>3. La propriété <input class="input-inline" id="fill3" placeholder="ex: textContent" /> permet de modifier le contenu HTML d'une balise ciblée.</p>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <p>4. Pour convertir le texte saisi avec <code class="inline">prompt()</code> en nombre, on utilise la fonction
+              <input class="input-inline" id="fill4" placeholder="ex: String()" />.
+            </p>
+          </div>
+
+          <button class="btn btn-primary" onclick="checkFillBlanks()">Vérifier mes réponses</button>
+          <div id="fillFeedback" class="feedback-box"></div>
+        </div>
+      </div>
+
+      <!-- Pane 3: Code à compléter -->
+      <div id="pane-code" class="quiz-pane" style="display:none;">
+        <div class="card">
+          <span class="tag tag-coral" style="margin-bottom:0.5rem;">Niveau : Avancé</span>
+          <h3 style="color:var(--navy);margin-bottom:0.5rem;">Complète le script pour calculer le total d'un achat</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:0.75rem;">
+            Le programme demande le prix <code class="inline">p</code> et la quantité <code class="inline">q</code>, calcule <code class="inline">total</code> et l'affiche dans <code class="inline">&lt;p id="facture"&gt;&lt;/p&gt;</code>.
+          </p>
+<pre>var p = <input class="input-inline" id="code1" style="min-width:110px;" placeholder="fonction" />(prompt("Prix unitaire (DT) :"));
+var q = Number(prompt("Quantité :"));
+var total = p <input class="input-inline" id="code2" style="min-width:50px;width:70px;" placeholder="op" /> q;
+document.<input class="input-inline" id="code3" style="min-width:140px;" placeholder="méthode" />("facture").innerHTML = "Total : " + total + " DT";</pre>
+          <button class="btn btn-primary" onclick="checkCodeExercise()">Valider le code</button>
+          <div id="codeFeedback" class="feedback-box"></div>
+        </div>
+      </div>
+
+      <!-- Pane 4: Association -->
+      <div id="pane-match" class="quiz-pane" style="display:none;">
+        <div class="card">
+          <span class="tag tag-teal" style="margin-bottom:0.5rem;">Association</span>
+          <h3 style="color:var(--navy);margin-bottom:0.75rem;">Associe chaque instruction JavaScript à son rôle exact</h3>
+
+          <div class="match-row">
+            <code class="inline" style="font-size:1rem;">prompt()</code>
+            <select id="match1" class="input-inline">
+              <option value="">-- Choisir un rôle --</option>
+              <option value="entree">Saisir une donnée au clavier</option>
+              <option value="alert">Afficher un message dans une boîte de dialogue</option>
+              <option value="inner">Modifier le contenu HTML d'une balise</option>
+              <option value="affect">Affecter une valeur à une variable</option>
+            </select>
+          </div>
+          <div class="match-row">
+            <code class="inline" style="font-size:1rem;">alert()</code>
+            <select id="match2" class="input-inline">
+              <option value="">-- Choisir un rôle --</option>
+              <option value="entree">Saisir une donnée au clavier</option>
+              <option value="alert">Afficher un message dans une boîte de dialogue</option>
+              <option value="inner">Modifier le contenu HTML d'une balise</option>
+              <option value="affect">Affecter une valeur à une variable</option>
+            </select>
+          </div>
+          <div class="match-row">
+            <code class="inline" style="font-size:1rem;">innerHTML</code>
+            <select id="match3" class="input-inline">
+              <option value="">-- Choisir un rôle --</option>
+              <option value="entree">Saisir une donnée au clavier</option>
+              <option value="alert">Afficher un message dans une boîte de dialogue</option>
+              <option value="inner">Modifier le contenu HTML d'une balise</option>
+              <option value="affect">Affecter une valeur à une variable</option>
+            </select>
+          </div>
+          <div class="match-row">
+            <code class="inline" style="font-size:1rem;">=</code>
+            <select id="match4" class="input-inline">
+              <option value="">-- Choisir un rôle --</option>
+              <option value="entree">Saisir une donnée au clavier</option>
+              <option value="alert">Afficher un message dans une boîte de dialogue</option>
+              <option value="inner">Modifier le contenu HTML d'une balise</option>
+              <option value="affect">Affecter une valeur à une variable</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary" style="margin-top:0.5rem;" onclick="checkMatching()">Vérifier les associations</button>
+          <div id="matchFeedback" class="feedback-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DÉFIS & GAMIFICATION -->
+    <section id="gamification" class="section">
+      <div class="section-header">
+        <div>
+          <h2>🏆 Défis et Gamification</h2>
+          <p>Gagne des XP, passe les niveaux et débloque tous les badges de la leçon !</p>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:1.25rem;">
+        <div class="card">
+          <h3 style="color:var(--navy);margin-bottom:0.5rem;">Ton niveau actuel</h3>
+          <div id="gamiLevelTitle" style="font-size:1.5rem;font-weight:800;color:var(--teal);">🎯 Débutant</div>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:0.5rem;">
+            Débutant (0–79 XP) • Explorateur (80–199 XP) • Expert JavaScript (200+ XP)
+          </p>
+          <div class="progress-wrap">
+            <div id="gamiProgressBar" class="progress-bar"></div>
+          </div>
+          <div id="gamiXPText" style="font-size:0.88rem;font-weight:600;color:var(--navy);">0 XP</div>
+        </div>
+
+        <div class="card" style="border-left:5px solid var(--yellow);">
+          <span class="tag tag-yellow">Défi quotidien</span>
+          <h3 style="color:var(--navy);margin:0.4rem 0;">Analyse ce code sans l'exécuter</h3>
+<pre>var x = 4;
+var y = 6;
+x = x + y;
+var z = x * 2;
+alert("Résultat = " + z);</pre>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+            <input type="text" id="dailyInput" class="input-inline" placeholder="Valeur de z ?" style="width:140px;" />
+            <button class="btn btn-yellow btn-sm" onclick="checkDailyChallenge()">Relever le défi (+30 XP)</button>
+          </div>
+          <div id="dailyFeedback" class="feedback-box"></div>
+        </div>
+      </div>
+
+      <h3 style="color:var(--navy);margin-bottom:0.85rem;">Badges à débloquer</h3>
+      <div class="grid grid-3" id="badgesGrid" style="margin-bottom:1.5rem;">
+        <!-- Rempli dynamiquement -->
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--navy);margin-bottom:0.75rem;">🏅 Classement fictif de la classe (3ème SI)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rang</th>
+                <th>Élève</th>
+                <th>Niveau</th>
+                <th>Score XP</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <!-- Rempli dynamiquement -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. MODE ENTRAÎNEMENT -->
+    <section id="entrainement" class="section">
+      <div class="section-header">
+        <div>
+          <h2>🎯 Mode entraînement</h2>
+          <p>Questions mélangées, explications immédiates et bilan final de tes points forts.</p>
+        </div>
+        <button class="btn btn-primary" onclick="startTraining()">🔀 Nouvelle session mélangée</button>
+      </div>
+
+      <div id="trainingContainer" class="card">
+        <div style="text-align:center;padding:2rem 1rem;">
+          <div style="font-size:3rem;margin-bottom:0.5rem;">🚀</div>
+          <h3 style="color:var(--navy);margin-bottom:0.5rem;">Prêt pour un entraînement complet ?</h3>
+          <p style="color:var(--muted);max-width:520px;margin:0 auto 1.25rem;">
+            Tu vas répondre à 8 questions mélangées couvrant toute la leçon. À la fin, tu obtiendras un bilan personnalisé avec tes points forts et les notions à revoir.
+          </p>
+          <button class="btn btn-primary" onclick="startTraining()">Démarrer la session</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    JS Lab 3SI — Plateforme interactive de révision STI • 3ème année Sciences de l’informatique (Tunisie) • 100% HTML5, CSS3 &amp; JavaScript natif
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==============================
+    // DONNÉES PÉDAGOGIQUES (FIDÈLES AU COURS)
+    // ==============================
+    const FLASHCARDS = [
+      { id: 1, cat: "Rôle JS", q: "Quel est le rôle principal de JavaScript dans une page web ?", a: "Rendre la page interactive et dynamique", extra: "Contrairement à HTML (structure) et CSS (style)." },
+      { id: 2, cat: "Rôle JS", q: "Où est exécuté le code JavaScript ?", a: "Côté client, dans le navigateur web", extra: "Chrome, Firefox, Edge interprètent directement le code." },
+      { id: 3, cat: "Rôle JS", q: "Quelle est l'extension d'un fichier JavaScript ?", a: ".js", extra: "Exemple : script.js" },
+      { id: 4, cat: "Intégration", q: "Quelle balise HTML permet d'intégrer un script JavaScript ?", a: "<script> ... <" + "/script>", extra: "Placée de préférence juste avant </body>." },
+      { id: 5, cat: "Intégration", q: "Quel attribut relie un fichier JavaScript externe à une page HTML ?", a: "L'attribut src", extra: 'Exemple : <script src="script.js"><' + '/script>' },
+      { id: 6, cat: "Intégration", q: "Que doit-on mettre entre <script src='script.js'> et <" + "/script> ?", a: "Rien, la balise doit rester vide !", extra: "Tout le code se trouve dans le fichier script.js." },
+      { id: 7, cat: "Entrées/Sorties", q: "Quelle fonction permet de saisir une donnée au clavier ?", a: "prompt()", extra: 'Exemple : var prenom = prompt("Votre prénom :");' },
+      { id: 8, cat: "Entrées/Sorties", q: "Quel type de valeur renvoie toujours prompt() ?", a: "Une chaîne de caractères (texte)", extra: "Utiliser Number(prompt(...)) pour un calcul." },
+      { id: 9, cat: "Entrées/Sorties", q: "Quelle fonction affiche un message dans une boîte de dialogue ?", a: "alert()", extra: 'Exemple : alert("Bonjour !");' },
+      { id: 10, cat: "Entrées/Sorties", q: "Comment modifier le contenu d'une balise <p id='msg'> en JS ?", a: 'document.getElementById("msg").innerHTML = ...', extra: "L'id est sensible à la casse (majuscules/minuscules)." },
+      { id: 11, cat: "Affectation", q: "Quel est l'opérateur d'affectation en JavaScript ?", a: "Le signe égal simple =", extra: "Signifie « reçoit la valeur ». Différent de == (comparaison)." },
+      { id: 12, cat: "Affectation", q: "Que se passe-t-il si on affecte une nouvelle valeur à une variable déjà remplie ?", a: "L'ancienne valeur est écrasée", extra: "Exemple : var a = 10; a = 20; → a vaut 20." }
+    ];
+
+    const QCM_DATA = [
+      {
+        level: "Facile", topic: "Rôle JS",
+        q: "Quel langage s'occupe de la mise en forme (couleurs, polices, marges) ?",
+        options: ["HTML5", "CSS3", "JavaScript", "Python"],
+        answer: 1,
+        exp: "CSS3 gère le style visuel. HTML5 structure le contenu et JavaScript apporte l'interactivité."
+      },
+      {
+        level: "Facile", topic: "Intégration",
+        q: "Quelle syntaxe est correcte pour intégrer un fichier script.js externe ?",
+        options: [
+          '<script href="script.js"><' + '/script>',
+          '<script src="script.js"><' + '/script>',
+          '<js src="script.js"></js>',
+          '<link src="script.js">'
+        ],
+        answer: 1,
+        exp: "On utilise la balise <script> avec l'attribut src=\"script.js\"."
+      },
+      {
+        level: "Intermédiaire", topic: "Entrées/Sorties",
+        q: "Quelle instruction affiche un message directement dans une balise HTML d'identifiant « info » ?",
+        options: [
+          'alert("info").innerHTML = "Salut";',
+          'prompt("info") = "Salut";',
+          'document.getElementById("info").innerHTML = "Salut";',
+          'getElement("info") = "Salut";'
+        ],
+        answer: 2,
+        exp: "document.getElementById(\"info\") cible la balise et innerHTML modifie son contenu."
+      },
+      {
+        level: "Intermédiaire", topic: "Entrées/Sorties",
+        q: "Que renvoie l'instruction prompt(\"Âge ?\") si l'utilisateur tape 17 ?",
+        options: ["Le nombre 17", "La chaîne \"17\"", "Vrai (true)", "Rien"],
+        answer: 1,
+        exp: "prompt() récupère toujours la saisie sous forme de chaîne de caractères."
+      },
+      {
+        level: "Avancé", topic: "Affectation",
+        q: "Après : var a = 8; var b = 2; a = a + b; Quelle est la valeur finale de a ?",
+        options: ["8", "2", "10", "16"],
+        answer: 2,
+        exp: "a reçoit 8 + 2 = 10. L'ancienne valeur 8 est remplacée par 10."
+      },
+      {
+        level: "Avancé", topic: "Affectation",
+        q: "Quelle est la différence entre = et == en JavaScript ?",
+        options: [
+          "Aucune différence",
+          "= sert à l'affectation, == sert à la comparaison",
+          "== sert à l'affectation, = sert à la comparaison",
+          "= sert uniquement pour le texte"
+        ],
+        answer: 1,
+        exp: "Le signe simple = signifie « reçoit la valeur », tandis que == (ou ===) compare deux valeurs."
+      }
+    ];
+
+    const TRAINING_BANK = [
+      ...QCM_DATA,
+      {
+        level: "Facile", topic: "Intégration",
+        q: "Où place-t-on généralement la balise <script> interne dans une page HTML ?",
+        options: ["Avant <!DOCTYPE html>", "Juste avant </body>", "Dans le nom du fichier", "Entre <p> et </p> uniquement"],
+        answer: 1,
+        exp: "Juste avant </body>, afin que tous les éléments HTML soient déjà chargés par le navigateur."
+      },
+      {
+        level: "Intermédiaire", topic: "Entrées/Sorties",
+        q: "Quelle fonction permet de convertir le résultat de prompt() en nombre ?",
+        options: ["Text()", "Number()", "Alert()", "IntPrompt()"],
+        answer: 1,
+        exp: "Number(prompt(\"...\")) convertit la chaîne saisie en valeur numérique."
+      }
+    ];
+
+    const BADGES = [
+      { id: "first_step", icon: "🌱", name: "Premier pas", desc: "Lire le résumé du cours", check: s => s.courseRead },
+      { id: "card_fan", icon: "🗂️", name: "Mémoire d'éléphant", desc: "Maîtriser au moins 5 cartes flash", check: s => Object.values(s.cardStatus).filter(v => v === "known").length >= 5 },
+      { id: "quiz_star", icon: "🧪", name: "Testeur aguerri", desc: "Réussir 5 bonnes réponses", check: s => s.correctCount >= 5 },
+      { id: "daily_hero", icon: "⚡", name: "Esprit logique", desc: "Réussir le défi quotidien", check: s => s.dailyDone },
+      { id: "explorer", icon: "🧭", name: "Explorateur JS", desc: "Atteindre 80 XP", check: s => s.xp >= 80 },
+      { id: "expert", icon: "👑", name: "Expert JavaScript", desc: "Atteindre 200 XP", check: s => s.xp >= 200 }
+    ];
+
+    // ==============================
+    // ÉTAT & LOCALSTORAGE
+    // ==============================
+    const DEFAULT_STATE = {
+      xp: 0,
+      correctCount: 0,
+      courseRead: false,
+      dailyDone: false,
+      cardStatus: {}, // { id: 'known' | 'review' }
+      completedTasks: {}
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem("jslab_3si_state");
+        if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+      } catch (e) {}
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("jslab_3si_state", JSON.stringify(state));
+      } catch (e) {}
+      updateUI();
+    }
+
+    function addXP(amount, reason) {
+      state.xp += amount;
+      saveState();
+      showToast(`+${amount} XP ! ${reason}`);
+    }
+
+    function getLevelInfo(xp) {
+      if (xp >= 200) return { name: "Expert JavaScript", icon: "👑", max: 250 };
+      if (xp >= 80) return { name: "Explorateur", icon: "🧭", max: 200 };
+      return { name: "Débutant", icon: "🎯", max: 80 };
+    }
+
+    function resetAllProgress() {
+      state = { ...DEFAULT_STATE, cardStatus: {}, completedTasks: {} };
+      try { localStorage.removeItem("jslab_3si_state"); } catch (e) {}
+      currentQcmIdx = 0;
+      renderQcm();
+      renderFlashcard();
+      updateUI();
+      showToast("Progression réinitialisée. Bonne révision !");
+    }
+
+    // ==============================
+    // NAVIGATION & UI
+    // ==============================
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      const activeBtn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (activeBtn) activeBtn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function updateUI() {
+      const lvl = getLevelInfo(state.xp);
+      document.getElementById("topLevel").textContent = `${lvl.icon} ${lvl.name}`;
+      document.getElementById("topXP").textContent = `⭐ ${state.xp} XP`;
+      document.getElementById("statXP").textContent = `${state.xp} XP`;
+      document.getElementById("statCorrect").textContent = state.correctCount;
+
+      const knownCount = Object.values(state.cardStatus).filter(v => v === "known").length;
+      const reviewCount = Object.values(state.cardStatus).filter(v => v === "review").length;
+      document.getElementById("statCards").textContent = `${knownCount} / ${FLASHCARDS.length}`;
+      document.getElementById("fcSummaryText").textContent = `${knownCount} connues • ${reviewCount} à revoir`;
+      document.getElementById("fcProgressBar").style.width = `${Math.round((knownCount / FLASHCARDS.length) * 100)}%`;
+
+      const unlockedBadges = BADGES.filter(b => b.check(state));
+      document.getElementById("statBadges").textContent = `${unlockedBadges.length} / ${BADGES.length}`;
+
+      const globalPct = Math.min(100, Math.round((state.xp / 200) * 100));
+      document.getElementById("dashPercent").textContent = `${globalPct}%`;
+      document.getElementById("dashProgressBar").style.width = `${globalPct}%`;
+      document.getElementById("dashLevelText").textContent = `Niveau : ${lvl.name}`;
+
+      // Gamification page
+      document.getElementById("gamiLevelTitle").textContent = `${lvl.icon} ${lvl.name}`;
+      document.getElementById("gamiProgressBar").style.width = `${globalPct}%`;
+      document.getElementById("gamiXPText").textContent = `${state.xp} / 200 XP pour Expert JavaScript`;
+
+      renderBadges();
+      renderLeaderboard();
+    }
+
+    function markCourseRead() {
+      if (!state.courseRead) {
+        state.courseRead = true;
+        addXP(20, "Cours lu !");
+      } else {
+        showToast("Tu as déjà validé la lecture du cours.");
+      }
+    }
+
+    // ==============================
+    // FLASHCARDS
+    // ==============================
+    let fcFilter = "all";
+    let fcIndex = 0;
+
+    function getFilteredCards() {
+      if (fcFilter === "all") return FLASHCARDS;
+      return FLASHCARDS.filter(c => c.cat === fcFilter);
+    }
+
+    document.querySelectorAll("[data-fc-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-fc-filter]").forEach(b => {
+          b.classList.remove("btn-navy");
+          b.classList.add("btn-outline");
+        });
+        btn.classList.remove("btn-outline");
+        btn.classList.add("btn-navy");
+        fcFilter = btn.dataset.fcFilter;
+        fcIndex = 0;
+        renderFlashcard();
+      });
+    });
+
+    function renderFlashcard() {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      if (fcIndex >= list.length) fcIndex = 0;
+      const card = list[fcIndex];
+      document.getElementById("flashcardEl").classList.remove("flipped");
+      document.getElementById("fcCategory").textContent = card.cat;
+      document.getElementById("fcQuestion").textContent = card.q;
+      document.getElementById("fcAnswer").textContent = card.a;
+      document.getElementById("fcExtra").textContent = card.extra;
+      document.getElementById("fcCounter").textContent = `Carte ${fcIndex + 1} / ${list.length}`;
+    }
+
+    function flipCard() {
+      document.getElementById("flashcardEl").classList.toggle("flipped");
+    }
+
+    function nextCard() {
+      const list = getFilteredCards();
+      fcIndex = (fcIndex + 1) % list.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      const list = getFilteredCards();
+      fcIndex = (fcIndex - 1 + list.length) % list.length;
+      renderFlashcard();
+    }
+
+    function markCard(status) {
+      const list = getFilteredCards();
+      const card = list[fcIndex];
+      const alreadyKnown = state.cardStatus[card.id] === "known";
+      state.cardStatus[card.id] = status;
+      if (status === "known" && !alreadyKnown) {
+        addXP(5, "Carte maîtrisée !");
+      } else {
+        saveState();
+        showToast(status === "known" ? "Carte marquée comme connue." : "Carte ajoutée à revoir.");
+      }
+      nextCard();
+    }
+
+    // ==============================
+    // QUIZ & EXERCICES
+    // ==============================
+    function showQuizPane(pane) {
+      document.querySelectorAll(".quiz-pane").forEach(p => p.style.display = "none");
+      document.getElementById(`pane-${pane}`).style.display = "block";
+      ["subQcmBtn", "subFillBtn", "subCodeBtn", "subMatchBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove("btn-primary");
+        el.classList.add("btn-outline");
+      });
+      const map = { qcm: "subQcmBtn", fill: "subFillBtn", code: "subCodeBtn", match: "subMatchBtn" };
+      document.getElementById(map[pane]).classList.remove("btn-outline");
+      document.getElementById(map[pane]).classList.add("btn-primary");
+    }
+
+    let currentQcmIdx = 0;
+
+    function renderQcm() {
+      const q = QCM_DATA[currentQcmIdx];
+      document.getElementById("qcmLevel").textContent = q.level;
+      document.getElementById("qcmIndex").textContent = `Question ${currentQcmIdx + 1} / ${QCM_DATA.length}`;
+      document.getElementById("qcmQuestion").textContent = q.q;
+      const opts = document.getElementById("qcmOptions");
+      opts.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+        btn.onclick = () => selectQcmOption(i, btn);
+        opts.appendChild(btn);
+      });
+      const fb = document.getElementById("qcmFeedback");
+      fb.className = "feedback-box";
+      fb.textContent = "";
+      document.getElementById("qcmNextBtn").style.display = "none";
+    }
+
+    function selectQcmOption(idx, btn) {
+      const q = QCM_DATA[currentQcmIdx];
+      const allBtns = document.querySelectorAll("#qcmOptions .option-btn");
+      allBtns.forEach(b => b.disabled = true);
+      const fb = document.getElementById("qcmFeedback");
+      if (idx === q.answer) {
+        btn.classList.add("correct");
+        fb.className = "feedback-box show ok";
+        fb.innerHTML = `<strong>✅ Bravo !</strong> ${q.exp}`;
+        state.correctCount++;
+        addXP(10, "Bonne réponse QCM !");
+      } else {
+        btn.classList.add("wrong");
+        allBtns[q.answer].classList.add("correct");
+        fb.className = "feedback-box show ko";
+        fb.innerHTML = `<strong>❌ Pas tout à fait.</strong> ${q.exp}`;
+      }
+      if (currentQcmIdx < QCM_DATA.length - 1) {
+        document.getElementById("qcmNextBtn").style.display = "inline-flex";
+      }
+    }
+
+    function nextQcm() {
+      currentQcmIdx++;
+      renderQcm();
+    }
+
+    function resetQcm() {
+      currentQcmIdx = 0;
+      renderQcm();
+    }
+
+    function checkFillBlanks() {
+      const v1 = document.getElementById("fill1").value.trim().toLowerCase();
+      const v2 = document.getElementById("fill2").value.trim().toLowerCase().replace("()", "");
+      const v3 = document.getElementById("fill3").value.trim().toLowerCase();
+      const v4 = document.getElementById("fill4").value.trim().toLowerCase().replace("()", "");
+
+      let score = 0;
+      if (v1 === "src") score++;
+      if (v2 === "prompt") score++;
+      if (v3 === "innerhtml") score++;
+      if (v4 === "number") score++;
+
+      const fb = document.getElementById("fillFeedback");
+      if (score === 4) {
+        fb.className = "feedback-box show ok";
+        fb.innerHTML = "<strong>🎉 Parfait (4/4) !</strong> Toutes tes réponses sont exactes.";
+        if (!state.completedTasks.fill) {
+          state.completedTasks.fill = true;
+          state.correctCount += 4;
+          addXP(25, "Textes à trous réussis !");
+        }
+      } else {
+        fb.className = "feedback-box show ko";
+        fb.innerHTML = `<strong>Score : ${score}/4.</strong> Réponses attendues : <code class="inline">src</code>, <code class="inline">prompt()</code>, <code class="inline">innerHTML</code>, <code class="inline">Number()</code>.`;
+      }
+    }
+
+    function checkCodeExercise() {
+      const c1 = document.getElementById("code1").value.trim();
+      const c2 = document.getElementById("code2").value.trim();
+      const c3 = document.getElementById("code3").value.trim();
+      const fb = document.getElementById("codeFeedback");
+
+      if (c1 === "Number" && c2 === "*" && c3 === "getElementById") {
+        fb.className = "feedback-box show ok";
+        fb.innerHTML = "<strong>💻 Excellent !</strong> Ton script convertit le prix en nombre, multiplie par la quantité et affiche le résultat dans la page.";
+        if (!state.completedTasks.code) {
+          state.completedTasks.code = true;
+          state.correctCount++;
+          addXP(30, "Code complété !");
+        }
+      } else {
+        fb.className = "feedback-box show ko";
+        fb.innerHTML = `<strong>À corriger :</strong> Attendu : <code class="inline">Number</code>, <code class="inline">*</code> et <code class="inline">getElementById</code> (attention aux majuscules !).`;
+      }
+    }
+
+    function checkMatching() {
+      const ok =
+        document.getElementById("match1").value === "entree" &&
+        document.getElementById("match2").value === "alert" &&
+        document.getElementById("match3").value === "inner" &&
+        document.getElementById("match4").value === "affect";
+
+      const fb = document.getElementById("matchFeedback");
+      if (ok) {
+        fb.className = "feedback-box show ok";
+        fb.innerHTML = "<strong>✅ Bravo !</strong> Toutes les instructions sont bien associées à leur rôle.";
+        if (!state.completedTasks.match) {
+          state.completedTasks.match = true;
+          state.correctCount++;
+          addXP(20, "Associations réussies !");
+        }
+      } else {
+        fb.className = "feedback-box show ko";
+        fb.innerHTML = "<strong>❌ Certaines associations sont incorrectes.</strong> Vérifie le rôle de chaque instruction dans le résumé.";
+      }
+    }
+
+    // ==============================
+    // GAMIFICATION & DÉFI QUOTIDIEN
+    // ==============================
+    function checkDailyChallenge() {
+      const val = document.getElementById("dailyInput").value.trim();
+      const fb = document.getElementById("dailyFeedback");
+      if (val === "20") {
+        fb.className = "feedback-box show ok";
+        fb.innerHTML = "<strong>🎉 Exact !</strong> x devient 4 + 6 = 10, puis z = 10 × 2 = 20.";
+        if (!state.dailyDone) {
+          state.dailyDone = true;
+          addXP(30, "Défi quotidien réussi !");
+        }
+      } else {
+        fb.className = "feedback-box show ko";
+        fb.innerHTML = "<strong>Indice :</strong> Calcule d'abord x = 4 + 6, puis multiplie le résultat par 2.";
+      }
+    }
+
+    function renderBadges() {
+      const grid = document.getElementById("badgesGrid");
+      grid.innerHTML = "";
+      BADGES.forEach(b => {
+        const unlocked = b.check(state);
+        const div = document.createElement("div");
+        div.className = `badge-card ${unlocked ? "unlocked" : ""}`;
+        div.innerHTML = `
+          <div class="badge-icon">${b.icon}</div>
+          <h4 style="color:var(--navy);">${b.name}</h4>
+          <p style="font-size:0.82rem;color:var(--muted);">${b.desc}</p>
+          <span class="tag ${unlocked ? "tag-yellow" : "tag-navy"}" style="margin-top:0.5rem;">
+            ${unlocked ? "Débloqué" : "Verrouillé"}
+          </span>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function renderLeaderboard() {
+      const fake = [
+        { name: "Yasmine B.", xp: 240 },
+        { name: "Sami M.", xp: 185 },
+        { name: "Ines K.", xp: 130 },
+        { name: "Toi (Élève 3SI)", xp: state.xp, isMe: true },
+        { name: "Youssef T.", xp: 65 }
+      ].sort((a, b) => b.xp - a.xp);
+
+      const tbody = document.getElementById("leaderboardBody");
+      tbody.innerHTML = fake.map((p, i) => `
+        <tr style="${p.isMe ? "background:#e0f7f4;font-weight:700;" : ""}">
+          <td>#${i + 1}</td>
+          <td>${p.name}</td>
+          <td>${getLevelInfo(p.xp).name}</td>
+          <td>${p.xp} XP</td>
+        </tr>
+      `).join("");
+    }
+
+    // ==============================
+    // MODE ENTRAÎNEMENT
+    // ==============================
+    let trainQueue = [];
+    let trainIdx = 0;
+    let trainScore = 0;
+    let trainTopicStats = {};
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startTraining() {
+      trainQueue = shuffle(TRAINING_BANK);
+      trainIdx = 0;
+      trainScore = 0;
+      trainTopicStats = {};
+      renderTrainingQuestion();
+    }
+
+    function renderTrainingQuestion() {
+      const box = document.getElementById("trainingContainer");
+      if (trainIdx >= trainQueue.length) {
+        renderTrainingSummary();
+        return;
+      }
+      const q = trainQueue[trainIdx];
+      const safeQuestion = q.q.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+          <span class="tag tag-teal">${q.topic}</span>
+          <span style="font-size:0.88rem;color:var(--muted);">Question ${trainIdx + 1} / ${trainQueue.length}</span>
+        </div>
+        <h3 style="color:var(--navy);margin-bottom:1rem;">${safeQuestion}</h3>
+        <div id="trainOpts"></div>
+        <div id="trainFb" class="feedback-box"></div>
+        <button id="trainNext" class="btn btn-navy" style="margin-top:1rem;display:none;" onclick="trainIdx++;renderTrainingQuestion();">Suivante ➡️</button>
+      `;
+      const opts = document.getElementById("trainOpts");
+      q.options.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "option-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          document.querySelectorAll("#trainOpts .option-btn").forEach(x => x.disabled = true);
+          if (!trainTopicStats[q.topic]) trainTopicStats[q.topic] = { ok: 0, total: 0 };
+          trainTopicStats[q.topic].total++;
+          const fb = document.getElementById("trainFb");
+          if (i === q.answer) {
+            b.classList.add("correct");
+            trainScore++;
+            trainTopicStats[q.topic].ok++;
+            fb.className = "feedback-box show ok";
+            fb.innerHTML = `<strong>✅ Correct !</strong> ${q.exp}`;
+          } else {
+            b.classList.add("wrong");
+            document.querySelectorAll("#trainOpts .option-btn")[q.answer].classList.add("correct");
+            fb.className = "feedback-box show ko";
+            fb.innerHTML = `<strong>❌ Incorrect.</strong> ${q.exp}`;
+          }
+          document.getElementById("trainNext").style.display = "inline-flex";
+        };
+        opts.appendChild(b);
+      });
+    }
+
+    function renderTrainingSummary() {
+      const box = document.getElementById("trainingContainer");
+      const strengths = [];
+      const toReview = [];
+      Object.entries(trainTopicStats).forEach(([topic, st]) => {
+        if (st.ok / st.total >= 0.7) strengths.push(topic);
+        else toReview.push(topic);
+      });
+
+      addXP(trainScore * 5, "Session d'entraînement terminée !");
+
+      box.innerHTML = `
+        <div style="text-align:center;margin-bottom:1.25rem;">
+          <div style="font-size:2.8rem;">🎯</div>
+          <h3 style="color:var(--navy);">Bilan de ton entraînement : ${trainScore} / ${trainQueue.length}</h3>
+        </div>
+        <div class="grid grid-2">
+          <div class="callout callout-tip" style="margin:0;">
+            <strong>💪 Points forts :</strong><br/>
+            ${strengths.length ? strengths.join(", ") : "Continue de t'entraîner pour consolider tes acquis."}
+          </div>
+          <div class="callout callout-error" style="margin:0;">
+            <strong>🔁 Notions à revoir :</strong><br/>
+            ${toReview.length ? toReview.join(", ") : "Aucune ! Bravo pour ce sans-faute."}
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:1.25rem;">
+          <button class="btn btn-primary" onclick="startTraining()">🔄 Recommencer une session</button>
+        </div>
+      `;
+    }
+
+    // ==============================
+    // INITIALISATION
+    // ==============================
+    renderFlashcard();
+    renderQcm();
+    updateUI();
+  </script>
+</body>
+</html>
